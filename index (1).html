@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>바이브 코딩반</title>
+<style>
+  body {
+    margin: 0;
+    font-family: "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    background: #FBF8F1;
+    color: #1F2A44;
+    line-height: 1.6;
+  }
+  header {
+    background: #1F2A44;
+    color: #FBF8F1;
+    padding: 48px 24px;
+    text-align: center;
+  }
+  header h1 { margin: 0 0 8px; font-size: 2rem; }
+  header p { margin: 0; color: #C9D3E3; }
+  main { max-width: 720px; margin: 0 auto; padding: 32px 20px 48px; }
+  h2 { font-size: 1.3rem; border-left: 6px solid #F28C38; padding-left: 12px; margin-top: 40px; }
+  table { width: 100%; border-collapse: collapse; background: #FFFDF8; }
+  th, td { border: 1px solid #E3DCCD; padding: 10px; text-align: left; }
+  th { background: #EAF1F7; }
+  .promise { background: #FFFDF8; border: 2px solid #E3DCCD; border-radius: 16px; padding: 16px 20px; margin-bottom: 12px; }
+  .promise b { color: #B4500E; }
+  footer { text-align: center; color: #4A5568; font-size: 0.9rem; padding-bottom: 32px; }
+  .menu { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+  .card {
+    display: block;
+    background: #FFFDF8;
+    border: 3px solid #E3DCCD;
+    border-radius: 18px;
+    padding: 20px;
+    text-decoration: none;
+    color: #1F2A44;
+  }
+  a.card:hover { border-color: #F28C38; }
+  .card .icon { font-size: 2.4rem; }
+  .card .title { font-size: 1.15rem; font-weight: bold; margin: 6px 0 4px; }
+  .card .desc { font-size: 0.95rem; color: #4A5568; }
+  .card.soon { opacity: 0.55; border-style: dashed; }
+</style>
+</head>
+<body>
+<header>
+  <h1>바이브 코딩반</h1>
+  <p>AI에게 말로 설명해서 누군가에게 필요한 웹앱을 만들어요</p>
+</header>
+<main>
+  <h2>작품 보러 가기</h2>
+  <div class="menu">
+    <a class="card" href="game.html">
+      <div class="icon">🎮</div>
+      <div class="title">분리배출 분류 게임</div>
+      <div class="desc">쓰레기를 알맞은 통에 넣어 보세요</div>
+    </a>
+    <div class="card soon">
+      <div class="icon">❓</div>
+      <div class="title">기숙사 생활 퀴즈</div>
+      <div class="desc">곧 열려요</div>
+    </div>
+    <div class="card soon">
+      <div class="icon">🖼️</div>
+      <div class="title">우리 반 작품 갤러리</div>
+      <div class="desc">곧 열려요</div>
+    </div>
+  </div>
+
+  <h2>1~6주 배울 것</h2>
+  <table>
+    <tr><th>주</th><th>주제</th><th>결과물</th></tr>
+    <tr><td>1주</td><td>바이브 코딩 첫 만남</td><td>나를 소개하는 웹 페이지</td></tr>
+    <tr><td>2주</td><td>눌러서 배우는 게임</td><td>분리배출 분류 게임</td></tr>
+    <tr><td>3주</td><td>구체적으로 말하기</td><td>신입생을 위한 기숙사 생활 퀴즈</td></tr>
+    <tr><td>4주</td><td>오류와 친해지기</td><td>고친 작품을 갤러리에 올리기</td></tr>
+    <tr><td>5주</td><td>듣고 설계하기</td><td>짝을 위한 공감 설계서</td></tr>
+    <tr><td>6주</td><td>만들고 건네기</td><td>짝을 위한 미니 앱</td></tr>
+  </table>
+
+  <h2>AI 사용 약속</h2>
+  <div class="promise"><b>1.</b> 개인정보는 넣지 않아요. 실명 대신 별명을 써요.</div>
+  <div class="promise"><b>2.</b> AI가 만든 것은 내가 확인하고, 틀린 것은 고쳐 달라고 해요.</div>
+  <div class="promise"><b>3.</b> 누군가를 놀리거나 상처 주는 것은 만들지 않아요.</div>
+</main>
+<footer>방과후 바이브 코딩반 · 작품 갤러리는 곧 열려요</footer>
+</body>
+</html>
