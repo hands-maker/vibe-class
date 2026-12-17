@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>분리배출 분류 게임</title>
+<style>
+  body {
+    margin: 0;
+    font-family: "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    background: #FBF8F1;
+    color: #1F2A44;
+    text-align: center;
+  }
+  header { background: #1F2A44; color: #FBF8F1; padding: 24px 16px; }
+  header h1 { margin: 0; font-size: 1.6rem; }
+  header p { margin: 6px 0 0; color: #C9D3E3; }
+  main { max-width: 640px; margin: 0 auto; padding: 24px 16px 40px; }
+  .status { font-size: 1.1rem; margin-bottom: 16px; }
+  .item {
+    font-size: 5rem;
+    margin: 8px 0;
+  }
+  .item-name { font-size: 1.5rem; font-weight: bold; margin-bottom: 24px; }
+  .bins { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .bins button {
+    font-size: 1.2rem;
+    padding: 18px 8px;
+    border: 3px solid #E3DCCD;
+    border-radius: 16px;
+    background: #FFFDF8;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .bins button:hover { border-color: #F28C38; }
+  .bins button:disabled { cursor: default; opacity: 0.6; }
+  .feedback {
+    min-height: 72px;
+    margin: 20px 0 12px;
+    padding: 14px;
+    border-radius: 12px;
+    font-size: 1.1rem;
+  }
+  .right { background: #E3F4EA; }
+  .wrong { background: #FDECDF; }
+  .next {
+    font-size: 1.1rem;
+    padding: 12px 32px;
+    border: none;
+    border-radius: 999px;
+    background: #F28C38;
+    color: #1F2A44;
+    font-weight: bold;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .hidden { display: none; }
+  .final h2 { font-size: 2rem; margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>분리배출 분류 게임</h1>
+  <p>쓰레기를 알맞은 통에 넣어 보세요</p>
+</header>
+<main>
+  <div id="play">
+    <div class="status"><span id="count">1</span> / 10 문제 · 점수 <span id="score">0</span>점</div>
+    <div class="item" id="emoji"></div>
+    <div class="item-name" id="name"></div>
+    <div class="bins">
+      <button data-bin="종이">📄 종이</button>
+      <button data-bin="플라스틱">🧴 플라스틱</button>
+      <button data-bin="캔">🥫 캔·고철</button>
+      <button data-bin="일반쓰레기">🗑️ 일반쓰레기</button>
+    </div>
+    <div class="feedback hidden" id="feedback"></div>
+    <button class="next hidden" id="next">다음 문제</button>
+  </div>
+
+  <div class="final hidden" id="final">
+    <h2 id="final-score"></h2>
+    <p id="final-msg"></p>
+    <button class="next" id="restart">다시 하기</button>
+  </div>
+</main>
+
+<script>
+  const items = [
+    { emoji: "📦", name: "택배 상자", bin: "종이", tip: "테이프와 송장을 떼고 접어서 종이로 버려요." },
+    { emoji: "🧴", name: "샴푸 통", bin: "플라스틱", tip: "안을 헹군 뒤 플라스틱으로 버려요." },
+    { emoji: "🥫", name: "참치 캔", bin: "캔", tip: "기름을 닦고 헹궈서 캔으로 버려요." },
+    { emoji: "🍜", name: "컵라면 용기 (국물 묻음)", bin: "일반쓰레기", tip: "음식물이 묻어 씻기 어려우면 일반쓰레기예요." },
+    { emoji: "🥤", name: "페트병", bin: "플라스틱", tip: "내용물을 비우고 라벨을 떼서 버려요." },
+    { emoji: "📰", name: "신문지", bin: "종이", tip: "물에 젖지 않게 묶어서 종이로 버려요." },
+    { emoji: "🧻", name: "사용한 휴지", bin: "일반쓰레기", tip: "휴지는 재활용이 안 돼서 일반쓰레기예요." },
+    { emoji: "🍺", name: "음료 캔", bin: "캔", tip: "내용물을 비우고 캔으로 버려요." },
+    { emoji: "📒", name: "다 쓴 공책", bin: "종이", tip: "스프링이 있으면 떼고 종이로 버려요." },
+    { emoji: "🪥", name: "칫솔", bin: "일반쓰레기", tip: "여러 재질이 섞여 있어서 일반쓰레기예요." }
+  ];
+
+  let order = [];
+  let current = 0;
+  let score = 0;
+
+  const emojiEl = document.getElementById("emoji");
+  const nameEl = document.getElementById("name");
+  const countEl = document.getElementById("count");
+  const scoreEl = document.getElementById("score");
+  const feedbackEl = document.getElementById("feedback");
+  const nextBtn = document.getElementById("next");
+  const binButtons = document.querySelectorAll(".bins button");
+  const playEl = document.getElementById("play");
+  const finalEl = document.getElementById("final");
+
+  function shuffle(list) {
+    const copy = list.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function start() {
+    order = shuffle(items);
+    current = 0;
+    score = 0;
+    playEl.classList.remove("hidden");
+    finalEl.classList.add("hidden");
+    show();
+  }
+
+  function show() {
+    const item = order[current];
+    emojiEl.textContent = item.emoji;
+    nameEl.textContent = item.name;
+    countEl.textContent = current + 1;
+    scoreEl.textContent = score;
+    feedbackEl.className = "feedback hidden";
+    nextBtn.classList.add("hidden");
+    binButtons.forEach(b => b.disabled = false);
+  }
+
+  function choose(bin) {
+    const item = order[current];
+    binButtons.forEach(b => b.disabled = true);
+    if (bin === item.bin) {
+      score += 10;
+      feedbackEl.className = "feedback right";
+      feedbackEl.textContent = "정답! " + item.tip;
+    } else {
+      feedbackEl.className = "feedback wrong";
+      feedbackEl.textContent = "아쉬워요. 정답은 '" + item.bin + "'예요. " + item.tip;
+    }
+    scoreEl.textContent = score;
+    nextBtn.textContent = current === order.length - 1 ? "결과 보기" : "다음 문제";
+    nextBtn.classList.remove("hidden");
+  }
+
+  function next() {
+    current++;
+    if (current < order.length) {
+      show();
+    } else {
+      playEl.classList.add("hidden");
+      finalEl.classList.remove("hidden");
+      document.getElementById("final-score").textContent = score + "점";
+      document.getElementById("final-msg").textContent =
+        score >= 80 ? "분리배출 박사예요! 오늘 배운 것을 가족에게도 알려 주세요."
+        : score >= 50 ? "잘했어요! 틀린 것만 한 번 더 기억해 봐요."
+        : "괜찮아요. 해설을 읽고 다시 도전해 봐요!";
+    }
+  }
+
+  binButtons.forEach(b => b.addEventListener("click", () => choose(b.dataset.bin)));
+  nextBtn.addEventListener("click", next);
+  document.getElementById("restart").addEventListener("click", start);
+
+  start();
+</script>
+</body>
+</html>
