@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>영어 단어 카드</title>
+<style>
+  body {
+    margin: 0;
+    font-family: "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    background: #F3EEFA;
+    color: #2D2440;
+    text-align: center;
+  }
+  header { background: #4B3A78; color: #FFFFFF; padding: 24px 16px; }
+  header h1 { margin: 0; font-size: 1.5rem; }
+  header p { margin: 6px 0 0; color: #DCD3F0; }
+  header a { color: #FFD27A; }
+  main { max-width: 520px; margin: 0 auto; padding: 28px 16px 40px; }
+  .card {
+    background: #FFFFFF;
+    border-radius: 24px;
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 24px;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(75, 58, 120, 0.15);
+    user-select: none;
+  }
+  .word { font-size: 2.6rem; font-weight: bold; }
+  .meaning { font-size: 1.6rem; color: #4B3A78; margin-top: 12px; }
+  .hint { font-size: 0.95rem; color: #7A6F90; margin-top: 16px; }
+  .buttons { display: flex; gap: 10px; justify-content: center; margin-top: 20px; }
+  button {
+    font-family: inherit;
+    font-size: 1.05rem;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    font-weight: bold;
+  }
+  .know { background: #CDEFD9; color: #1E5B36; }
+  .again { background: #FFE1C2; color: #7A3E0A; }
+  .status { margin-top: 18px; color: #5A4F70; }
+</style>
+</head>
+<body>
+<header>
+  <h1>📚 영어 단어 카드</h1>
+  <p>시험 전에 단어를 외우고 싶은 나를 위해 만들었어요</p>
+  <p><a href="../gallery.html">← 갤러리로</a></p>
+</header>
+<main>
+  <div class="card" id="card">
+    <div class="word" id="word"></div>
+    <div class="meaning" id="meaning"></div>
+    <div class="hint" id="hint">카드를 누르면 뜻이 보여요</div>
+  </div>
+  <div class="buttons">
+    <button class="again" id="again">다시 볼래요</button>
+    <button class="know" id="know">외웠어요!</button>
+  </div>
+  <div class="status" id="status"></div>
+</main>
+<script>
+  const words = [
+    ["kind", "친절한"], ["share", "나누다"], ["help", "돕다"],
+    ["thank", "감사하다"], ["friend", "친구"], ["care", "돌보다"],
+    ["listen", "듣다"], ["together", "함께"]
+  ];
+  let deck = words.slice();
+  let learned = 0;
+  let shown = false;
+
+  function draw() {
+    shown = false;
+    if (deck.length === 0) {
+      document.getElementById("word").textContent = "🎉";
+      document.getElementById("meaning").textContent = "모두 외웠어요!";
+      document.getElementById("hint").textContent = "새로고침하면 다시 시작해요";
+      document.getElementById("status").textContent = "";
+      return;
+    }
+    document.getElementById("word").textContent = deck[0][0];
+    document.getElementById("meaning").textContent = "";
+    document.getElementById("hint").textContent = "카드를 누르면 뜻이 보여요";
+    document.getElementById("status").textContent =
+      "외운 단어 " + learned + "개 · 남은 단어 " + deck.length + "개";
+  }
+
+  document.getElementById("card").addEventListener("click", () => {
+    if (deck.length === 0) return;
+    shown = !shown;
+    document.getElementById("meaning").textContent = shown ? deck[0][1] : "";
+    document.getElementById("hint").textContent = shown ? "" : "카드를 누르면 뜻이 보여요";
+  });
+  document.getElementById("know").addEventListener("click", () => {
+    if (deck.length === 0) return;
+    deck.shift();
+    learned++;
+    draw();
+  });
+  document.getElementById("again").addEventListener("click", () => {
+    if (deck.length === 0) return;
+    deck.push(deck.shift());
+    draw();
+  });
+  draw();
+</script>
+</body>
+</html>

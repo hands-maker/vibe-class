@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>자습 시간 집중 타이머</title>
+<style>
+  body {
+    margin: 0;
+    font-family: "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    background: #E9F5EF;
+    color: #1D3B2E;
+    text-align: center;
+  }
+  header { background: #2E6B4F; color: #FFFFFF; padding: 24px 16px; }
+  header h1 { margin: 0; font-size: 1.5rem; }
+  header p { margin: 6px 0 0; color: #D2EBDD; }
+  header a { color: #FFD27A; }
+  main { max-width: 520px; margin: 0 auto; padding: 32px 16px 40px; }
+  .mode { font-size: 1.2rem; font-weight: bold; color: #2E6B4F; }
+  .time { font-size: 5rem; font-weight: bold; margin: 12px 0 24px; font-variant-numeric: tabular-nums; }
+  .buttons { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  button {
+    font-family: inherit;
+    font-size: 1.05rem;
+    padding: 12px 22px;
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    font-weight: bold;
+  }
+  .start { background: #2E6B4F; color: #FFFFFF; }
+  .pause { background: #FFE1C2; color: #7A3E0A; }
+  .reset { background: #DDE7E2; color: #1D3B2E; }
+  .tip {
+    margin-top: 28px;
+    background: #FFFFFF;
+    border-radius: 16px;
+    padding: 16px;
+    line-height: 1.6;
+  }
+  .done { margin-top: 16px; color: #4A6B5C; }
+</style>
+</head>
+<body>
+<header>
+  <h1>⏱️ 자습 시간 집중 타이머</h1>
+  <p>저녁 자습 때 집중이 잘 안 되는 친구들을 위해 만들었어요</p>
+  <p><a href="../gallery.html">← 갤러리로</a></p>
+</header>
+<main>
+  <div class="mode" id="mode">집중 시간</div>
+  <div class="time" id="time">25:00</div>
+  <div class="buttons">
+    <button class="start" id="start">시작</button>
+    <button class="pause" id="pause">잠깐 멈춤</button>
+    <button class="reset" id="reset">처음부터</button>
+  </div>
+  <div class="done" id="done">오늘 끝낸 집중 시간: 0번</div>
+  <div class="tip" id="tip">25분 집중하고, 5분 쉬어요.<br>쉬는 시간에는 물 한 잔 마시고 기지개를 켜요!</div>
+</main>
+<script>
+  const FOCUS = 25 * 60;
+  const REST = 5 * 60;
+  let left = FOCUS;
+  let focusing = true;
+  let timer = null;
+  let finished = 0;
+
+  function show() {
+    const m = String(Math.floor(left / 60)).padStart(2, "0");
+    const s = String(left % 60).padStart(2, "0");
+    document.getElementById("time").textContent = m + ":" + s;
+    document.getElementById("mode").textContent = focusing ? "집중 시간" : "쉬는 시간";
+    document.body.style.background = focusing ? "#E9F5EF" : "#FFF4E5";
+  }
+
+  function tick() {
+    left--;
+    if (left < 0) {
+      if (focusing) {
+        finished++;
+        document.getElementById("done").textContent = "오늘 끝낸 집중 시간: " + finished + "번";
+      }
+      focusing = !focusing;
+      left = focusing ? FOCUS : REST;
+    }
+    show();
+  }
+
+  document.getElementById("start").addEventListener("click", () => {
+    if (!timer) timer = setInterval(tick, 1000);
+  });
+  document.getElementById("pause").addEventListener("click", () => {
+    clearInterval(timer);
+    timer = null;
+  });
+  document.getElementById("reset").addEventListener("click", () => {
+    clearInterval(timer);
+    timer = null;
+    focusing = true;
+    left = FOCUS;
+    show();
+  });
+  show();
+</script>
+</body>
+</html>
